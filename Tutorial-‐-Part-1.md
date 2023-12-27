@@ -157,9 +157,7 @@ class AfricasTalkingResponse implements Response
         return response(
             ($terminating ? 'END' : 'CON') . ' ' . $message,
             200,
-            [
-                'Content-Type' => 'text/plain',
-            ]
+            ['Content-Type' => 'text/plain']
         );
     }
 }
