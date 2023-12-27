@@ -265,3 +265,148 @@ class GuestMenuState implements InitialState
 }
 
 ```
+
+Although we have already registered, when we start the process, it going to ask us to register. Let fix that.
+
+Let create a menu for registered customers.
+
+```bash
+php artisan ussd:state CustomerMenuState
+```
+
+Edit the generated file `app/Ussd/States/CustomerMenuState.php` to look like
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use Sparors\Ussd\Contracts\State;
+use Sparors\Ussd\Menu;
+
+class CustomerMenuState implements State
+{
+    public function render(): Menu
+    {
+        return Menu::build()
+            ->line('Banc')
+            ->listing([
+                'Transfer',
+                'Deposit',
+                'Withdraw',
+                'New Account',
+                'Helpline',
+            ])
+            ->text('Powered by Sparors');
+    }
+}
+
+```
+
+Let us make an action to decide which menu should be shown to the user
+
+```bash
+php artisan make:action MenuAction
+```
+
+Edit the generated file `app/Ussd/Actions/MenuAction.php` to look like this
+
+```php
+<?php
+
+namespace App\Ussd\Actions;
+
+use App\Models\Customer;
+use App\Ussd\States\CustomerMenuState;
+use App\Ussd\States\GuestMenuState;
+use Sparors\Ussd\Context;
+use Sparors\Ussd\Contracts\InitialAction;
+
+class MenuAction implements InitialAction
+{
+    public function execute(Context $context): string
+    {
+        $isRegistered = Customer::query()
+            ->where('phone_number', $context->get('phone_number'))
+            ->exists();
+
+        return $isRegistered ? CustomerMenuState::class : GuestMenuState::class;
+    }
+}
+
+```
+
+Now edit `app/Ussd/States/GuestMenuState.php` to 
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use Sparors\Ussd\Attributes\Transition;
+use Sparors\Ussd\Contracts\State;
+use Sparors\Ussd\Decisions\Equal;
+use Sparors\Ussd\Menu;
+
+#[Transition(RegistrationCustomerNameState::class, new Equal(1))]
+#[Transition(HelplineState::class, new Equal(2))]
+class GuestMenuState implements State
+{
+    public function render(): Menu
+    {
+        return Menu::build()
+            ->line('Banc')
+            ->listing([
+                'Register',
+                'Helpline',
+            ])
+            ->text('Powered by Sparors');
+    }
+}
+
+```
+
+Now edit `app/Http/Controllers/UssdController.php` to 
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Ussd\Actions\MenuAction;
+use App\Ussd\Responses\AfricasTalkingResponse;
+use Illuminate\Http\Request;
+use Sparors\Ussd\Context;
+use Sparors\Ussd\Ussd;
+
+class UssdController extends Controller
+{
+    /**
+     * Handle the incoming request.
+     */
+    public function __invoke(Request $request)
+    {
+        $lastText = $request->input('text') ?? '';
+
+        if (strlen($lastText) > 0) {
+            $lastText = explode('*', $lastText);
+            $lastText = end($lastText);
+        }
+
+        return Ussd::build(
+            Context::create(
+                $request->input('sessionId'),
+                $request->input('phoneNumber'),
+                $lastText
+            )
+            ->with(['phone_number' => $request->input('phoneNumber')])
+        )
+        ->useInitialState(MenuAction::class)
+        ->useResponse(AfricasTalkingResponse::class)
+        ->run();
+    }
+}
+
+```
+
+Now you should see a different menu when you dial with either a registered or non-registered number.
