@@ -410,3 +410,5 @@ class UssdController extends Controller
 ```
 
 Now you should see a different menu when you dial with either a registered or non-registered number.
+
+We will leave the implementation for the registered customer for you to play around with.
