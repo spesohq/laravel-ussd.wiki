@@ -138,10 +138,10 @@ You should see a response like this:
 This does not match the response africastalking is expecting. Let fix that by creating a new response.
 
 ```bash
-php artisan ussd:response AfricastalkingResponse
+php artisan ussd:response AfricasTalkingResponse
 ```
 
-Update the generated file `app/Ussd/Responses/AfricastalkingResponse.php` to:
+Update the generated file `app/Ussd/Responses/AfricasTalkingResponse.php` to:
 
 ```php
 <?php
@@ -150,7 +150,7 @@ namespace App\Ussd\Responses;
 
 use Sparors\Ussd\Contracts\Response;
 
-class AfricastalkingResponse implements Response
+class AfricasTalkingResponse implements Response
 {
     public function respond(string $message, bool $terminating): mixed
     {
@@ -172,7 +172,7 @@ Then update ussd controller to:
 
 namespace App\Http\Controllers;
 
-use App\Ussd\Responses\AfricastalkingResponse;
+use App\Ussd\Responses\AfricasTalkingResponse;
 use App\Ussd\States\GuestMenuState;
 use Illuminate\Http\Request;
 use Sparors\Ussd\Context;
@@ -201,7 +201,7 @@ class UssdController extends Controller
             ->with(['phone_number' => $request->input('phoneNumber')])
         )
         ->useInitialState(GuestMenuState::class)
-        ->useResponse(AfricastalkingResponse::class)
+        ->useResponse(AfricasTalkingResponse::class)
         ->run();
     }
 }
