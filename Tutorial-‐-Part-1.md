@@ -213,3 +213,64 @@ CON Banc
 2.Helpline
 Powered by Sparors
 ```
+
+Let us create the helpline state.
+
+```bash
+php artisan ussd:state HelplineState
+```
+
+Update the generated file `app/Ussd/States/HelplineState` to look like this.
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use Sparors\Ussd\Attributes\Terminate;
+use Sparors\Ussd\Contracts\State;
+use Sparors\Ussd\Menu;
+
+#[Terminate]
+class HelplineState implements State
+{
+    public function render(): Menu
+    {
+        return Menu::build()
+            ->line('Helpline')
+            ->listing([
+                'email: info@banc.co',
+                'phone: +233 241 122 333'
+            ]);
+    }
+}
+
+```
+
+Then edit `app/Ussd/States/GuestMenuState` to look like this.
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use Sparors\Ussd\Attributes\Transition;
+use Sparors\Ussd\Contracts\InitialState;
+use Sparors\Ussd\Decisions\Equal;
+use Sparors\Ussd\Menu;
+
+#[Transition(HelplineState::class, new Equal(2))]
+class GuestMenuState implements InitialState
+{
+    public function render(): Menu
+    {
+        return Menu::build()
+            ->line('Banc')
+            ->listing([
+                'Register',
+                'Helpline',
+            ])
+            ->text('Powered by Sparors');
+    }
+}
+
+```
