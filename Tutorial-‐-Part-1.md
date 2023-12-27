@@ -6,11 +6,23 @@ composer create-project laravel/laravel banc
 
 Open the new application in the edit of your choice.
 
+In the project root run
+
+```php
+pwd
+```
+
+You should get a response like `/Users/cybersai/Personal/banc`
+
+
 Change the following values in your .env
 
 ```.env
-DB_CONNECTION=sqlite 
+DB_CONNECTION=sqlite
+DB_DATABASE=/Users/cybersai/Personal/banc/sqlite.db
 ```
+
+where `/Users/cybersai/Personal/banc/sqlite.db` is the absolute path to your sqlite db
 
 Lets install laravel-ussd package. Make sure you are in the same directory as your banc project and you are using the shell.
 
