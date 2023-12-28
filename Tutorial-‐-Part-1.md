@@ -67,7 +67,7 @@ Route::post('ussd', UssdController::class)->name('ussd');
 Let us create our first USSD state that guest users will see.
 
 ```php
-php artisan ussd:state GuestMenuState
+php artisan ussd:state GuestMenuState --init
 ```
 
 Go to the generated file `app/Ussd/States/GuestMenuState` and edit the content to look like this:
