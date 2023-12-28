@@ -306,7 +306,7 @@ class CustomerMenuState implements State
 Let us make an action to decide which menu should be shown to the user
 
 ```bash
-php artisan make:action MenuAction
+php artisan make:action MenuAction --init
 ```
 
 Edit the generated file `app/Ussd/Actions/MenuAction.php` to look like this
