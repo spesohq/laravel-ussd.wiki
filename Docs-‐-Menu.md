@@ -14,7 +14,7 @@ Menu::build()
     ->listing(['Mango', 'Pear'])
     ->when(false, fn (Menu) => $menu->line('Next'))
     ->prepend(fn (Menu) => $menu->line('Generated with Laravel USSD'))
-    ->append(fn (Menu) => $menu->lineBreak()->text('Powered by Sparors'));
+    ->append(fn (Menu) => $menu->lineBreak()->format('Powered by %s', 'Sparors'));
 
 // Generated with Laravel USSD
 // Choose One
