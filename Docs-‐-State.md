@@ -109,6 +109,10 @@ class AvailableCountriesState implements State
     {
         $page = $record->get('countries_page', 1);
 
+    }
+}
+```
+
 #### WithPagination Helper
 
 Pagination is common for USSD application so there are inbuilt helper traits to help make it simple.
