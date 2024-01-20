@@ -133,7 +133,6 @@ use Sparors\Ussd\Contracts\State;
 use Sparors\Ussd\Decisions\Equal;
 use Sparors\Ussd\Decisions\Fallback;
 use Sparors\Ussd\Menu;
-use Sparors\Ussd\Context;
 use Sparors\Ussd\Record;
 use Sparors\Ussd\Traits\WithPagination;
 
@@ -149,9 +148,11 @@ class AvailableCountriesState implements State
         $page = $record->get('countries_page', 1);
 
         return Menu::build()
-            ->line('Banc')
+            ->when($this->isFirstPage(), fn (Menu $menu) => $menu->line('Banc'))
             ->listing($this->getItems(), page: $this->currentPage(), perPage: $this->perPage())
-            ->text('Powered by Sparors');
+            ->when($this->hasPreviousPage(), fn (Menu $menu) => $menu->line('0. Previous Page'))
+            ->when($this->hasNextPage(), fn (Menu $menu) => $menu->line('#. Next Page'))
+            ->when($this->isLastPage(), fn (Menu $menu) => $menu->line('Powered by Sparors'));
     }
 
     public function getItems(): array
