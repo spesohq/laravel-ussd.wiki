@@ -1,7 +1,9 @@
 ### Introduction to States
+
 USSD state help as create pages for users and exaluate the input they choose after.
 
 ### Creating USSD States
+
 You just need to run the following command to create a new USSD State.
 ```bash
 php artisan ussd:state AvailableCountriesState
@@ -13,7 +15,11 @@ php artisan ussd:state WelcomeState --init
 ```
 
 ### Working with USSD States
-States should have a render function that returns a USSD menu. You can use attributes to indicate the transitioning from one state to the other. Most of the transitioning Attributes allows you to define a callback that should be run before performing the transitioning.
+
+States should have a render function that returns a USSD menu.
+
+### Transitioning between States
+You can use `Transition` attributes to indicate the transitioning from one state to the other. `Transition` attributes allows you to define a callback that should be run before performing the transitioning.
 
 ```php
 <?php
@@ -26,10 +32,11 @@ use Sparors\Ussd\Contracts\State;
 use Sparors\Ussd\Decisions\Equal;
 use Sparors\Ussd\Decisions\Fallback;
 use Sparors\Ussd\Menu;
+use Sparors\Ussd\Record;
 
 
-#[Transition(RegisterState::class, new Equal(1), [self::class, 'callback'])]
-#[Transition(HelplineState::class, new Fallback())]
+#[Transition(to: RegisterState::class, match: new Equal(1), callback: [self::class, 'callback'])]
+#[Transition(to: HelplineState::class, match: new Fallback())]
 class WelcomeState implements State
 {
     public function render(): Menu
@@ -51,6 +58,173 @@ class WelcomeState implements State
             ->first();
 
         $record->set('details', $details);
+    }
+}
+```
+
+### Paginating a States
+
+You can use `Paginate` attributes to paginate a very long list of items that would not fit on a page. Paginate is actually just transition, back to the same state.
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use App\Models\Customer;
+use Sparors\Ussd\Attributes\Paginate;
+use Sparors\Ussd\Contracts\State;
+use Sparors\Ussd\Decisions\Equal;
+use Sparors\Ussd\Decisions\Fallback;
+use Sparors\Ussd\Menu;
+use Sparors\Ussd\Context;
+use Sparors\Ussd\Record;
+
+
+#[Paginate(next: new Equal('#'), previous: new Equal('0'), callback: [self::class, 'callback'])]
+#[Transition(to: HelplineState::class, match: new Fallback())]
+class AvailableCountriesState implements State
+{
+    public function render(Record $record): Menu
+    {
+        $page = $record->get('countries_page', 1);
+
+        return Menu::build()
+            ->line('Banc')
+            ->listing([
+                'Angola',
+                'Algeria',
+                'Cameroon',
+                'DR Congo',
+                'Ghana',
+                'Egypt',
+                'Kenya',
+                'Uganda',
+                'Zimbabwe',
+            ], page: $page, perPage: 3)
+            ->text('Powered by Sparors');
+    }
+
+    public function callback(Context $context, Record $record): void
+    {
+        $page = $record->get('countries_page', 1);
+
+#### WithPagination Helper
+
+Pagination is common for USSD application so there are inbuilt helper traits to help make it simple.
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use App\Models\Customer;
+use Sparors\Ussd\Attributes\Paginate;
+use Sparors\Ussd\Contracts\State;
+use Sparors\Ussd\Decisions\Equal;
+use Sparors\Ussd\Decisions\Fallback;
+use Sparors\Ussd\Menu;
+use Sparors\Ussd\Context;
+use Sparors\Ussd\Record;
+use Sparors\Ussd\Traits\WithPagination;
+
+
+#[Paginate(next: new Equal('#'), previous: new Equal('0'))]
+#[Transition(to: HelplineState::class, match: new Fallback())]
+class AvailableCountriesState implements State
+{
+    use WithPagination;
+
+    public function render(Record $record): Menu
+    {
+        $page = $record->get('countries_page', 1);
+
+        return Menu::build()
+            ->line('Banc')
+            ->listing($this->getItems(), page: $this->currentPage(), perPage: $this->perPage())
+            ->text('Powered by Sparors');
+    }
+
+    public function getItems(): array
+    {
+        return [
+            'Angola',
+            'Algeria',
+            'Cameroon',
+            'DR Congo',
+            'Ghana',
+            'Egypt',
+            'Kenya',
+            'Uganda',
+            'Zimbabwe',
+        ];
+    }
+
+    public function perPage(): int
+    {
+        return 3;
+    }
+}
+```
+
+### Truncating a States
+You can use `Truncate` attributes to limit the number of characters that should be return to the USSD application. This helps ensure your USSD application is in conformity with the character limit of your USSD Provider. This is very useful for dynamic content where you can not be certain on the total characters.
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use App\Models\Customer;
+use Sparors\Ussd\Attributes\Transition;
+use Sparors\Ussd\Contracts\State;
+use Sparors\Ussd\Decisions\Equal;
+use Sparors\Ussd\Decisions\Fallback;
+use Sparors\Ussd\Menu;
+use Sparors\Ussd\Record;
+
+
+#[Transition(to: RegisterState::class, match: new Equal(1))]
+#[Truncate(limit: 80, end: '#. More.', more: new Equal('#'))]
+class DetailsState implements State
+{
+    public function render(Record $record): Menu
+    {
+        return Menu::build()
+            ->line('Banc')
+            ->format('Name: %s', $record->name)
+            ->lineBreak()
+            ->line('Your post')
+            ->line($record->get('post'))
+            ->text('Powered by Sparors');
+    }
+}
+```
+
+### Terminating a States
+
+To indicate that a USSD application should Terminate, use the `Terminate` attribute.
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use Sparors\Ussd\Attributes\Terminate;
+use Sparors\Ussd\Contracts\State;
+use Sparors\Ussd\Menu;
+
+#[Terminate]
+class HelplineState implements State
+{
+    public function render(): Menu
+    {
+        return Menu::build()
+            ->line('Helpline')
+            ->listing([
+                'email: info@banc.co',
+                'phone: +233 241 122 333'
+            ]);
     }
 }
 ```
