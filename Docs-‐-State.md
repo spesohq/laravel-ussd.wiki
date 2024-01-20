@@ -14,6 +14,11 @@ If the state should be the first state, you can use the init option
 php artisan ussd:state WelcomeState --init
 ```
 
+If the state should be a continuing state, you can use the cont option. Continue state is used to resume uncompleted USSD state by first asking the user if they want to continue an old session or start a new one.
+```bash
+php artisan ussd:state WelcomeState --cont
+```
+
 ### Working with USSD States
 
 States should have a render function that returns a USSD menu.
