@@ -109,6 +109,11 @@ class AvailableCountriesState implements State
     {
         $page = $record->get('countries_page', 1);
 
+        if ('#' === $context->input()) {
+            $record->set('countries_page', $page + 1);
+        } else {
+            $record->set('countries_page', $page - 1);
+        }
     }
 }
 ```
