@@ -46,6 +46,7 @@ class StrictEqual implements Decision
     {
 
     }
+
     public function decide(string $actual): bool
     {
         return $this->expected === $actual;
