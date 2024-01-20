@@ -123,7 +123,7 @@ class UssdController extends Controller
             ->with(['phone_number' => $request->input('phoneNumber')])
         )
         ->useInitialState(MenuAction::class)
-        ->useContinuingState(ContinuingMode::CONFIRM, now()->addMinute(), WouldYouLikeToContinueState::class)
+        ->useContinuingState(ContinuingMode::CONFIRM, null, WouldYouLikeToContinueState::class)
         ->useResponse(AfricasTalkingResponse::class)
         ->run();
     }
