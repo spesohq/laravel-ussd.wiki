@@ -86,3 +86,46 @@ class UssdController extends Controller
     }
 }
 ```
+
+#### Resuming by asking the user
+To ask the user before resuming, use continuing mode confirm and create a new state to ask the user.
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Ussd\Actions\MenuAction;
+use App\Ussd\Responses\AfricasTalkingResponse;
+use App\Ussd\States\WouldYouLikeToContinueState;
+use Illuminate\Http\Request;
+use Sparors\Ussd\Context;
+use Sparors\Ussd\ContinuingMode;
+use Sparors\Ussd\Ussd;
+
+class UssdController extends Controller
+{
+    public function __invoke(Request $request)
+    {
+        $lastText = $request->input('text') ?? '';
+
+        if (strlen($lastText) > 0) {
+            $lastText = explode('*', $lastText);
+            $lastText = end($lastText);
+        }
+
+        return Ussd::build(
+            Context::create(
+                $request->input('sessionId'),
+                $request->input('phoneNumber'),
+                $lastText
+            )
+            ->with(['phone_number' => $request->input('phoneNumber')])
+        )
+        ->useInitialState(MenuAction::class)
+        ->useContinuingState(ContinuingMode::CONFIRM, now()->addMinute(), WouldYouLikeToContinueState::class)
+        ->useResponse(AfricasTalkingResponse::class)
+        ->run();
+    }
+}
+```
