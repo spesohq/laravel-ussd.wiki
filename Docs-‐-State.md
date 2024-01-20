@@ -16,7 +16,34 @@ php artisan ussd:state WelcomeState --init
 
 If the state should be a continuing state, you can use the cont option. Continue state is used to resume uncompleted USSD state by first asking the user if they want to continue an old session or start a new one.
 ```bash
-php artisan ussd:state WelcomeState --cont
+php artisan ussd:state WouldYouLikeToContinueState --cont
+```
+
+Ask how the user if they will like to continue and specify which decision should be used to validate the input.
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use Sparors\Ussd\Contracts\ContinueState;
+use Sparors\Ussd\Contracts\Decision;
+use Sparors\Ussd\Decisions\Equal;
+use Sparors\Ussd\Menu;
+
+class WouldYouLikeToContinueState implements ContinueState
+{
+    public function render(): Menu
+    {
+        return Menu::build()->text('Enter 1 to continue or any key start over');
+    }
+
+    public function confirm(): Decision
+    {
+        return new Equal(1);
+    }
+}
+
 ```
 
 ### Working with USSD States
