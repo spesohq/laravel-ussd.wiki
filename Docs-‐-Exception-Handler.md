@@ -22,7 +22,7 @@ class CatchExceptionHandler implements ExceptionHandler
 {
     public function handle(Exception $exception): string
     {
-        return $exception->getMessage();
+        return 'Sorry, something when wrong: '.$exception->getMessage();
     }
 }
 
