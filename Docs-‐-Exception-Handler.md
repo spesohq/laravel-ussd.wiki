@@ -13,7 +13,7 @@ Implement how exception should be handled.
 ```php
 <?php
 
-namespace App\Ussd\ExceptionHandlers;
+namespace App\Ussd;
 
 use Exception;
 use Sparors\Ussd\Contracts\ExceptionHandler;
