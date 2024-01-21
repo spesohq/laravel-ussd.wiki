@@ -15,14 +15,12 @@ Implement want configuration it should load.
 
 namespace App\Ussd\Configurators;
 
-use App\Ussd\ExceptionHandlers\BriefExceptionHandler;
-use App\Ussd\ExceptionHandlers\VerboseExceptionHandler;
+use App\Ussd\BriefExceptionHandler;
+use App\Ussd\VerboseExceptionHandler;
 use App\Ussd\Responses\AfricasTalkingResponse;
 use Sparors\Ussd\Context;
 use Sparors\Ussd\Contracts\Configurator;
 use Sparors\Ussd\Ussd;
-
-use function PHPUnit\Framework\callback;
 
 class AfricasTalkingConfigurator implements Configurator
 {
