@@ -76,8 +76,8 @@ Go to the generated file `app/Ussd/States/GuestMenuState` and edit the content t
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Contracts\InitialState;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Contracts\InitialState;
+use Speso\Ussd\Menu;
 
 class GuestMenuState implements InitialState
 {
@@ -89,7 +89,7 @@ class GuestMenuState implements InitialState
                 'Register',
                 'Helpline',
             ])
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 }
 
@@ -104,8 +104,8 @@ namespace App\Http\Controllers;
 
 use App\Ussd\States\GuestMenuState;
 use Illuminate\Http\Request;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\Context;
+use Speso\Ussd\Ussd;
 
 class UssdController extends Controller
 {
@@ -142,7 +142,7 @@ You should see a response like this:
 
 ```json
 {
-	"message": "Banc\n1.Register\n2.Helpline\nPowered by Sparors",
+	"message": "Banc\n1.Register\n2.Helpline\nPowered by Speso",
 	"terminating": false
 }
 ```
@@ -160,7 +160,7 @@ Update the generated file `app/Ussd/Responses/AfricasTalkingResponse.php` to:
 
 namespace App\Ussd\Responses;
 
-use Sparors\Ussd\Contracts\Response;
+use Speso\Ussd\Contracts\Response;
 
 class AfricasTalkingResponse implements Response
 {
@@ -185,8 +185,8 @@ namespace App\Http\Controllers;
 use App\Ussd\Responses\AfricasTalkingResponse;
 use App\Ussd\States\GuestMenuState;
 use Illuminate\Http\Request;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\Context;
+use Speso\Ussd\Ussd;
 
 class UssdController extends Controller
 {
@@ -223,7 +223,7 @@ You should now see the following response:
 CON Banc
 1.Register
 2.Helpline
-Powered by Sparors
+Powered by Speso
 ```
 
 Let us create the helpline state.
@@ -239,9 +239,9 @@ Update the generated file `app/Ussd/States/HelplineState` to look like this.
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Attributes\Terminate;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Attributes\Terminate;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Menu;
 
 #[Terminate]
 class HelplineState implements State
@@ -265,10 +265,10 @@ Then edit `app/Ussd/States/GuestMenuState` to look like this.
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Attributes\Transition;
-use Sparors\Ussd\Contracts\InitialState;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Contracts\InitialState;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Menu;
 
 #[Transition(HelplineState::class, new Equal(2))]
 class GuestMenuState implements InitialState
@@ -281,7 +281,7 @@ class GuestMenuState implements InitialState
                 'Register',
                 'Helpline',
             ])
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 }
 

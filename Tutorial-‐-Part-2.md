@@ -144,12 +144,12 @@ Edit the generated file `app/Ussd/States/RegistrationCustomerNameState.php` to l
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Attributes\Transition;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Decisions\Regex;
-use Sparors\Ussd\Menu;
-use Sparors\Ussd\Record;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Context;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Regex;
+use Speso\Ussd\Menu;
+use Speso\Ussd\Record;
 
 #[Transition(RegistrationAccountTypeState::class, new Regex('/^[a-zA-Z\s]+$/'), [self::class, 'callback'])]
 class RegistrationCustomerNameState implements State
@@ -176,12 +176,12 @@ namespace App\Ussd\States;
 
 use App\Models\Customer;
 use Illuminate\Support\Facades\DB;
-use Sparors\Ussd\Attributes\Transition;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Decisions\Between;
-use Sparors\Ussd\Menu;
-use Sparors\Ussd\Record;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Context;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Between;
+use Speso\Ussd\Menu;
+use Speso\Ussd\Record;
 
 #[Transition(RegistrationSucceededState::class, new Between(1, 2), [self::class, 'callback'])]
 class RegistrationAccountTypeState implements State
@@ -218,9 +218,9 @@ Edit the generated file `app/Ussd/States/RegistrationSucceededState.php` to look
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Attributes\Terminate;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Attributes\Terminate;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Menu;
 
 #[Terminate]
 class RegistrationSucceededState implements State
@@ -243,10 +243,10 @@ Finally edit `app/Ussd/States/GuestMenuState.php` to look like this:
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Attributes\Transition;
-use Sparors\Ussd\Contracts\InitialState;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Contracts\InitialState;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Menu;
 
 #[Transition(RegistrationCustomerNameState::class, new Equal(1))]
 #[Transition(HelplineState::class, new Equal(2))]
@@ -260,7 +260,7 @@ class GuestMenuState implements InitialState
                 'Register',
                 'Helpline',
             ])
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 }
 
@@ -281,8 +281,8 @@ Edit the generated file `app/Ussd/States/CustomerMenuState.php` to look like
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Menu;
 
 class CustomerMenuState implements State
 {
@@ -297,7 +297,7 @@ class CustomerMenuState implements State
                 'New Account',
                 'Helpline',
             ])
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 }
 
@@ -319,8 +319,8 @@ namespace App\Ussd\Actions;
 use App\Models\Customer;
 use App\Ussd\States\CustomerMenuState;
 use App\Ussd\States\GuestMenuState;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Contracts\InitialAction;
+use Speso\Ussd\Context;
+use Speso\Ussd\Contracts\InitialAction;
 
 class MenuAction implements InitialAction
 {
@@ -343,10 +343,10 @@ Now edit `app/Ussd/States/GuestMenuState.php` to
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Attributes\Transition;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Menu;
 
 #[Transition(RegistrationCustomerNameState::class, new Equal(1))]
 #[Transition(HelplineState::class, new Equal(2))]
@@ -360,7 +360,7 @@ class GuestMenuState implements State
                 'Register',
                 'Helpline',
             ])
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 }
 
@@ -376,8 +376,8 @@ namespace App\Http\Controllers;
 use App\Ussd\Actions\MenuAction;
 use App\Ussd\Responses\AfricasTalkingResponse;
 use Illuminate\Http\Request;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\Context;
+use Speso\Ussd\Ussd;
 
 class UssdController extends Controller
 {

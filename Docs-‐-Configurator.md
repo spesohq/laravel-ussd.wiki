@@ -17,10 +17,10 @@ namespace App\Ussd\Configurators;
 
 use App\Ussd\BriefExceptionHandler;
 use App\Ussd\VerboseExceptionHandler;
-use App\Ussd\Responses\AfricasTalkingResponse;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Contracts\Configurator;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\Context;
+use Speso\Ussd\Contracts\Configurator;
+use Speso\Ussd\Responses\AfricasTalkingResponse;
+use Speso\Ussd\Ussd;
 
 class AfricasTalkingConfigurator implements Configurator
 {

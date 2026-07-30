@@ -8,8 +8,8 @@ If you prefer test driven development or writing test after implement your USSD 
 namespace Tests\Feature;
 
 use Tests\TestCase;
-use Sparors\Ussd\ContinuingMode;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\ContinuingMode;
+use Speso\Ussd\Ussd;
 use App\Ussd\States\BeginningState;
 use App\Ussd\States\ContinuingState;
 

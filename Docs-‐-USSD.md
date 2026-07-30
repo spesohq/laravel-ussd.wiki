@@ -12,8 +12,8 @@ namespace App\Http\Controllers;
 use App\Ussd\Actions\MenuAction;
 use App\Ussd\Responses\AfricasTalkingResponse;
 use Illuminate\Http\Request;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\Context;
+use Speso\Ussd\Ussd;
 
 class UssdController extends Controller
 {
@@ -56,9 +56,9 @@ namespace App\Http\Controllers;
 use App\Ussd\Actions\MenuAction;
 use App\Ussd\Responses\AfricasTalkingResponse;
 use Illuminate\Http\Request;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\ContinuingMode;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\Context;
+use Speso\Ussd\ContinuingMode;
+use Speso\Ussd\Ussd;
 
 class UssdController extends Controller
 {
@@ -99,9 +99,9 @@ use App\Ussd\Actions\MenuAction;
 use App\Ussd\Responses\AfricasTalkingResponse;
 use App\Ussd\States\WouldYouLikeToContinueState;
 use Illuminate\Http\Request;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\ContinuingMode;
-use Sparors\Ussd\Ussd;
+use Speso\Ussd\Context;
+use Speso\Ussd\ContinuingMode;
+use Speso\Ussd\Ussd;
 
 class UssdController extends Controller
 {

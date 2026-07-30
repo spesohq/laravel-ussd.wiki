@@ -6,7 +6,7 @@ USSD menus although simple, can spiral out of handle quickly. Laravel USSD provi
 ```php
 <?php
 
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Menu;
 
 Menu::build()
     ->text('Choose One')
@@ -14,7 +14,7 @@ Menu::build()
     ->listing(['Mango', 'Pear'])
     ->when(false, fn (Menu) => $menu->line('Next'))
     ->prepend(fn (Menu) => $menu->line('Generated with Laravel USSD'))
-    ->append(fn (Menu) => $menu->lineBreak()->format('Powered by %s', 'Sparors'));
+    ->append(fn (Menu) => $menu->lineBreak()->format('Powered by %s', 'Speso'));
 
 // Generated with Laravel USSD
 // Choose One
@@ -22,5 +22,21 @@ Menu::build()
 // 1.Mango
 // 2.Pear
 // 
-// Powered by Sparors
+// Powered by Speso
 ```
+
+### Localizing Menus
+
+`Menu` also provides `trans`, `transLine` and `transChoice`, which build menu content from your app's translation files (`lang/{locale}/...`) instead of hardcoded strings, so the same flow can serve multiple languages.
+
+```php
+<?php
+
+use Speso\Ussd\Menu;
+
+Menu::build()
+    ->transLine('ussd.welcome')
+    ->transChoice('ussd.items_count', $count = 3, ['count' => $count]);
+```
+
+A session's language choice can be persisted with `Record::setLocale()` so it's applied automatically on every following request — see [[Docs ‐ Record]] for details.

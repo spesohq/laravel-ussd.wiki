@@ -7,9 +7,9 @@ USSD record provides a place to save data during USSD execution. You can inject 
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Menu;
-use Sparors\Ussd\Record;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Menu;
+use Speso\Ussd\Record;
 
 class SimpleState implements State
 {
@@ -54,3 +54,14 @@ If you would want to data to be deleted after some time, set the ttl value;
 ```php
 $record->set('name', 'John Doe', ttl: now()->addMinute());
 ```
+
+### Persisting a Session's Locale
+
+`Record::setLocale()` and `Record::locale()` persist a session's chosen language across requests.
+
+```php
+$record->setLocale('fr');
+$record->locale(); // 'fr'
+```
+
+Once set, `Ussd` applies it automatically on every following request in that session — no need to call `App::setLocale()` yourself in every state. For a session that hasn't called `setLocale()`, the locale resets to your application's configured default (`config('app.locale')`) on every request, so one session's language choice never leaks into another's on long-running processes (Octane, queue workers). See [[Docs ‐ Menu]] for building translated menu content.

@@ -26,10 +26,10 @@ Ask how the user if they will like to continue and specify which decision should
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Contracts\ContinueState;
-use Sparors\Ussd\Contracts\Decision;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Contracts\ContinueState;
+use Speso\Ussd\Contracts\Decision;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Menu;
 
 class WouldYouLikeToContinueState implements ContinueState
 {
@@ -59,12 +59,12 @@ You can use `Transition` attributes to indicate the transitioning from one state
 namespace App\Ussd\States;
 
 use App\Models\Customer;
-use Sparors\Ussd\Attributes\Transition;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Decisions\Fallback;
-use Sparors\Ussd\Menu;
-use Sparors\Ussd\Record;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Decisions\Fallback;
+use Speso\Ussd\Menu;
+use Speso\Ussd\Record;
 
 
 #[Transition(to: RegisterState::class, match: new Equal(1), callback: [self::class, 'callback'])]
@@ -79,7 +79,7 @@ class WelcomeState implements State
                 'Register',
                 'Helpline',
             ])
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 
     public function callback(Record $record): void
@@ -94,6 +94,37 @@ class WelcomeState implements State
 }
 ```
 
+### Back Navigation
+
+Add a `Back` attribute alongside your `Transition` attributes to let users return to whichever state they came from. Laravel USSD tracks a per-session history stack automatically: every time a `Transition` moves a user to a new state, the state they're leaving is pushed onto the stack, and a matching `Back` pops it back off.
+
+```php
+<?php
+
+namespace App\Ussd\States;
+
+use App\Ussd\States\CheckoutState;
+use Speso\Ussd\Attributes\Back;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Menu;
+
+#[Back(match: new Equal('0'))]
+#[Transition(to: CheckoutState::class, match: new Equal(1))]
+class CartState implements State
+{
+    public function render(): Menu
+    {
+        return Menu::build()
+            ->line('1. Checkout')
+            ->text('0. Back');
+    }
+}
+```
+
+If there's nothing on the stack (for example, a user presses "back" on the very first screen), the `Back` attribute is simply ignored for that input and any other matching `Transition` on the same state still applies. `Back` also accepts an optional `callback`, resolved and called the same way as on `Transition`, if you need to run logic when a user navigates back.
+
 ### Paginating a States
 
 You can use `Paginate` attributes to paginate a very long list of items that would not fit on a page. Paginate is actually just transition, back to the same state.
@@ -104,13 +135,13 @@ You can use `Paginate` attributes to paginate a very long list of items that wou
 namespace App\Ussd\States;
 
 use App\Models\Customer;
-use Sparors\Ussd\Attributes\Paginate;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Decisions\Fallback;
-use Sparors\Ussd\Menu;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Record;
+use Speso\Ussd\Attributes\Paginate;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Decisions\Fallback;
+use Speso\Ussd\Menu;
+use Speso\Ussd\Context;
+use Speso\Ussd\Record;
 
 
 #[Paginate(next: new Equal('#'), previous: new Equal('0'), callback: [self::class, 'callback'])]
@@ -134,7 +165,7 @@ class AvailableCountriesState implements State
                 'Uganda',
                 'Zimbabwe',
             ], page: $page, perPage: 3)
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 
     public function callback(Context $context, Record $record): void
@@ -160,13 +191,13 @@ Pagination is common for USSD application so there are inbuilt helper traits to 
 namespace App\Ussd\States;
 
 use App\Models\Customer;
-use Sparors\Ussd\Attributes\Paginate;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Decisions\Fallback;
-use Sparors\Ussd\Menu;
-use Sparors\Ussd\Record;
-use Sparors\Ussd\Traits\WithPagination;
+use Speso\Ussd\Attributes\Paginate;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Decisions\Fallback;
+use Speso\Ussd\Menu;
+use Speso\Ussd\Record;
+use Speso\Ussd\Traits\WithPagination;
 
 
 #[Paginate(next: new Equal('#'), previous: new Equal('0'))]
@@ -184,7 +215,7 @@ class AvailableCountriesState implements State
             ->listing($this->getItems(), page: $this->currentPage(), perPage: $this->perPage())
             ->when($this->hasPreviousPage(), fn (Menu $menu) => $menu->line('0. Previous Page'))
             ->when($this->hasNextPage(), fn (Menu $menu) => $menu->line('#. Next Page'))
-            ->when($this->isLastPage(), fn (Menu $menu) => $menu->line('Powered by Sparors'));
+            ->when($this->isLastPage(), fn (Menu $menu) => $menu->line('Powered by Speso'));
     }
 
     public function getItems(): array
@@ -218,12 +249,12 @@ You can use `Truncate` attributes to limit the number of characters that should 
 namespace App\Ussd\States;
 
 use App\Models\Customer;
-use Sparors\Ussd\Attributes\Transition;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Decisions\Equal;
-use Sparors\Ussd\Decisions\Fallback;
-use Sparors\Ussd\Menu;
-use Sparors\Ussd\Record;
+use Speso\Ussd\Attributes\Transition;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Decisions\Equal;
+use Speso\Ussd\Decisions\Fallback;
+use Speso\Ussd\Menu;
+use Speso\Ussd\Record;
 
 
 #[Transition(to: RegisterState::class, match: new Equal(1))]
@@ -238,7 +269,7 @@ class DetailsState implements State
             ->lineBreak()
             ->line('Your post')
             ->line($record->get('post'))
-            ->text('Powered by Sparors');
+            ->text('Powered by Speso');
     }
 }
 ```
@@ -252,9 +283,9 @@ To indicate that a USSD application should Terminate, use the `Terminate` attrib
 
 namespace App\Ussd\States;
 
-use Sparors\Ussd\Attributes\Terminate;
-use Sparors\Ussd\Contracts\State;
-use Sparors\Ussd\Menu;
+use Speso\Ussd\Attributes\Terminate;
+use Speso\Ussd\Contracts\State;
+use Speso\Ussd\Menu;
 
 #[Terminate]
 class HelplineState implements State
@@ -270,3 +301,19 @@ class HelplineState implements State
     }
 }
 ```
+
+### Visualizing a Flow
+
+Once a flow grows past a handful of states, it helps to see the whole thing at a glance. `ussd:graph` walks the `Transition`, `Back` and `Terminate` attributes starting from a given state and prints a [Mermaid](https://mermaid.js.org/syntax/stateDiagram.html) state diagram you can paste into anything that renders Mermaid (GitHub, GitLab, Notion, the Mermaid Live Editor, etc.).
+
+```bash
+php artisan ussd:graph "App\Ussd\States\WelcomeState"
+```
+
+Use `--output` to write the diagram to a file instead of the console:
+
+```bash
+php artisan ussd:graph "App\Ussd\States\WelcomeState" --output=ussd-flow.mmd
+```
+
+A `Transition` targeting an `Action` class (rather than a `State`) is rendered as a leaf node labelled `(dynamic)`, since an action's next state is decided at runtime and can't be determined statically. A `Back` attribute is drawn as an edge to a shared "Previous state" node, since where it leads depends on the session's actual navigation history rather than being fixed in the flow's definition.

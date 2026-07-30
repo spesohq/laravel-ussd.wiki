@@ -5,21 +5,21 @@ USSD decision help us to know how to transition from one state to the other base
 By default Laravel USSD comes in built with the following decisions.
 
 ```php
-use Sparors\Ussd\Decisions;
+use Speso\Ussd\Decisions;
 
 new Decisions\Between(12, 24);
 new Decisions\Equal('1');
 new Decisions\Fallback();
 new Decisions\GreaterThan(2);
 new Decisions\GreaterThanOrEqualTo(1);
-new Decisions\In(['1', '3'])
+new Decisions\In('1', '3');
 new Decisions\IsNumeric();
 new Decisions\Length(10);
 new Decisions\LessThan(1);
 new Decisions\LessThanOrEqualTo(10);
 new Decisions\NotBetween(5, 10)
 new Decisions\NotEqual(1)
-new Decisions\NotIn(['name', 'age']);
+new Decisions\NotIn('name', 'age');
 new Decisions\Regex('/+d/');
 ```
 
@@ -38,7 +38,7 @@ Implement your decision logic
 
 namespace App\Ussd\Decisions;
 
-use Sparors\Ussd\Contracts\Decision;
+use Speso\Ussd\Contracts\Decision;
 
 class StrictEqual implements Decision
 {

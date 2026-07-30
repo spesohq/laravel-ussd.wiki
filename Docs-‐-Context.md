@@ -13,7 +13,7 @@ Aside from these 3, a user may need to pass extra data provided by the telco whi
 ### Creating a Context
 
 ```php
-use Sparors\Ussd\Context;
+use Speso\Ussd\Context;
 
 // Creating a new context with the 3 required parameters
 $context = Context::create(

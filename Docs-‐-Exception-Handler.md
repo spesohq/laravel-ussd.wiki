@@ -16,7 +16,7 @@ Implement how exception should be handled.
 namespace App\Ussd;
 
 use Exception;
-use Sparors\Ussd\Contracts\ExceptionHandler;
+use Speso\Ussd\Contracts\ExceptionHandler;
 
 class CatchExceptionHandler implements ExceptionHandler
 {

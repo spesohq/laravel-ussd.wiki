@@ -24,8 +24,8 @@ namespace App\Ussd\Actions;
 use App\Models\Customer;
 use App\Ussd\States\CustomerMenuState;
 use App\Ussd\States\GuestMenuState;
-use Sparors\Ussd\Context;
-use Sparors\Ussd\Contracts\InitialAction;
+use Speso\Ussd\Context;
+use Speso\Ussd\Contracts\InitialAction;
 
 class MenuAction implements InitialAction
 {
