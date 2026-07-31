@@ -65,3 +65,15 @@ $record->locale(); // 'fr'
 ```
 
 Once set, `Ussd` applies it automatically on every following request in that session — no need to call `App::setLocale()` yourself in every state. For a session that hasn't called `setLocale()`, the locale resets to your application's configured default (`config('app.locale')`) on every request, so one session's language choice never leaks into another's on long-running processes (Octane, queue workers). See [[Docs ‐ Menu]] for building translated menu content.
+
+### Encrypting Sensitive Record Data
+
+`Record::set()` stores values as-is in your configured cache store. For sensitive values — PINs, account numbers — use `setEncrypted()`/`getEncrypted()` instead, which encrypt with your application's key before writing and decrypt on read, so the raw cache backend never holds plaintext:
+
+```php
+$record->setEncrypted('pin', $pin);
+
+$record->getEncrypted('pin'); // decrypted value
+```
+
+Both accept the same `ttl` and `public` parameters as `set()`/`get()`.
